@@ -20,7 +20,7 @@
   "scripts": {
     "start": "node src/api/routes.js",
     "dev": "nodemon src/api/routes.js",
-    "test": "node --test tests/"
+    "test": "node --test"
   },
   "dependencies": {
     "express": "^5.3.0",
