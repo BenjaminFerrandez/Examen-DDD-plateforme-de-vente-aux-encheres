@@ -6,16 +6,39 @@ class ErreurDomaine extends Error {
     }
 }
 
-class TypeInvalide extends ErreurDomaine {
-    constructor(details, message = "Le champs renseigné n'est pas du type demandé.") {
-        super(message, details)
-    }
-}
-
 class TransitionInterdite extends ErreurDomaine {
     constructor(statutActuel, statutVise) {
         super(`Une vente ${statutActuel} ne peut pas passer à l'état ${statutVise}.`, { statutActuel, statutVise });
     }
 }
 
-module.exports = { ErreurDomaine, TypeInvalide, TransitionInterdite };
+class MontantInvalide extends ErreurDomaine {
+    constructor(centimes) {
+        super("Le montant doit être un entier de centimes strictement positif.", { centimes });
+    }
+}
+
+class ConditionsInvalides extends ErreurDomaine {}
+
+class PeriodeInvalide extends ErreurDomaine {}
+
+class OuvertureImpossible extends ErreurDomaine {}
+
+class EnchereRefusee extends ErreurDomaine {}
+
+class AnnulationImpossible extends ErreurDomaine {}
+
+class ClotureImpossible extends ErreurDomaine {}
+
+module.exports = {
+    ErreurDomaine,
+    TypeInvalide,
+    TransitionInterdite,
+    MontantInvalide,
+    ConditionsInvalides,
+    PeriodeInvalide,
+    OuvertureImpossible,
+    EnchereRefusee,
+    AnnulationImpossible,
+    ClotureImpossible,
+};

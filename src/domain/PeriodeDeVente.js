@@ -1,3 +1,5 @@
+const { PeriodeInvalide } = require('./erreurs');
+
 class PeriodeDeVente {
     #ouverture;
     #cloture;
@@ -10,10 +12,13 @@ class PeriodeDeVente {
             throw new TypeError('La date de cloture doit être une date');
         }
         if (Number.isNaN(ouverture.getTime()) || Number.isNaN(cloture.getTime())) {
-            throw new RangeError('Les dates de la période doivent être valides');
+            throw new PeriodeInvalide('Les dates de la période doivent être valides');
         }
         if (ouverture.getTime() >= cloture.getTime()) {
-            throw new RangeError('La date de cloture doit être postérieure à la date d\'ouverture');
+            throw new PeriodeInvalide('La date de cloture doit être postérieure à la date d\'ouverture', {
+                ouverture: ouverture.toISOString(),
+                cloture: cloture.toISOString(),
+            });
         }
 
         this.#ouverture = new Date(ouverture.getTime());

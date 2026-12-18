@@ -1,9 +1,11 @@
+const { MontantInvalide } = require('./erreurs');
+
 class Montant {
   #centimes;
 
   constructor(centimes) {
-    if (!Number.isSafeInteger(centimes) || centimes < 0) {
-      throw new RangeError('Le montant doit etre un entier positif ou nul en centimes.');
+    if (!Number.isSafeInteger(centimes) || centimes <= 0) {
+      throw new MontantInvalide(centimes);
     }
 
     this.#centimes = centimes;

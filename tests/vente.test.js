@@ -52,7 +52,6 @@ function assertRefuseSansEffet(vente, action) {
     assert.deepEqual(etat(vente), avant);
 }
 
-
 describe("Objets-valeurs", () => {
     test("un montant doit être un entier strictement positif (en centimes)", () => {
         assert.throws(() => new Montant(0), ErreurDomaine);
@@ -93,7 +92,6 @@ describe("Objets-valeurs", () => {
     });
 });
 
-
 describe("Création et ouverture", () => {
     test("une vente créée est CREEE, sans enchère ni résultat", () => {
         const vente = nouvelleVente();
@@ -121,7 +119,6 @@ describe("Création et ouverture", () => {
         assertRefuseSansEffet(vente, () => vente.ouvrir(heureEnDate("10:30:00")));
     });
 });
-
 
 describe("Enchères", () => {
     test("on ne peut pas enchérir sur une vente qui n'est pas ouverte", () => {
@@ -207,7 +204,6 @@ describe("Enchères", () => {
     });
 });
 
-
 describe("Prolongation", () => {
     test("une enchère plus de 2 minutes avant la clôture ne prolonge pas", () => {
         const vente = venteOuverte();
@@ -240,7 +236,6 @@ describe("Prolongation", () => {
     });
 });
 
-
 describe("Annulation", () => {
     test("une vente créée peut être annulée", () => {
         const vente = nouvelleVente();
@@ -268,6 +263,12 @@ describe("Annulation", () => {
         assertRefuseSansEffet(vente, () => vente.annuler(heureEnDate("12:30:00")));
     });
 
+    test("une vente ouverte dont la date de clôture est passée doit être clôturée, pas annulée", () => {
+        const vente = venteOuverte();
+        assertRefuseSansEffet(vente, () => vente.annuler(CLOTURE));
+        assert.equal(vente.statut, StatutVente.OUVERTE);
+    });
+
     test("une vente annulée ne peut plus rien faire (état final)", () => {
         const vente = nouvelleVente();
         vente.annuler(heureEnDate("09:00:00"));
@@ -278,7 +279,6 @@ describe("Annulation", () => {
         assertRefuseSansEffet(vente, () => vente.cloturer(CLOTURE));
     });
 });
-
 
 describe("Clôture", () => {
     test("on ne peut pas clôturer avant la date de clôture", () => {

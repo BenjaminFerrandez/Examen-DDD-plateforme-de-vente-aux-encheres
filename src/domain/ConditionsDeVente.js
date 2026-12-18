@@ -1,11 +1,12 @@
 const Montant = require('./Montant');
+const { ConditionsInvalides } = require('./erreurs');
 
 class ConditionsDeVente {
     #prixDepart;
     #increment;
     #prixReserve;
 
-    constructor(prixDepart, increment, prixReserve = null) {
+    constructor({ prixDepart, increment, prixReserve = null }) {
         if (!(prixDepart instanceof Montant)) {
             throw new TypeError('Le prix de départ doit être un Montant');
         }
@@ -18,16 +19,11 @@ class ConditionsDeVente {
             throw new TypeError('Le prix de réserve doit être un Montant ou null');
         }
 
-        if (prixDepart.centimes <= 0) {
-            throw new RangeError('Le prix de départ doit être supérieur à 0');
-        }
-
-        if (increment.centimes <= 0) {
-            throw new RangeError('L\'incrément doit être supérieur à 0');
-        }
-
-        if (prixReserve !== null && prixReserve.centimes < prixDepart.centimes) {
-            throw new RangeError('Le prix de réserve doit être supérieur ou égal au prix de départ');
+        if (prixReserve !== null && !prixReserve.superieurOuEgal(prixDepart)) {
+            throw new ConditionsInvalides('Le prix de réserve doit être supérieur ou égal au prix de départ', {
+                prixDepart: prixDepart.centimes,
+                prixReserve: prixReserve.centimes,
+            });
         }
 
         this.#prixDepart = prixDepart;

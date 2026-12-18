@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const PeriodeDeVente = require('../src/domain/PeriodeDeVente');
+const { PeriodeInvalide } = require('../src/domain/erreurs');
 
 const ouverture = new Date('2026-12-18T10:00:00.000Z');
 const cloture = new Date('2026-12-18T11:00:00.000Z');
@@ -12,15 +13,15 @@ test('refuse les dates invalides et une période sans durée positive', () => {
   );
   assert.throws(
     () => new PeriodeDeVente(new Date(Number.NaN), cloture),
-    RangeError,
+    PeriodeInvalide,
   );
   assert.throws(
     () => new PeriodeDeVente(ouverture, ouverture),
-    RangeError,
+    PeriodeInvalide,
   );
   assert.throws(
     () => new PeriodeDeVente(cloture, ouverture),
-    RangeError,
+    PeriodeInvalide,
   );
 });
 

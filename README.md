@@ -31,6 +31,9 @@ src/domain/
   erreurs.js             erreurs métier (toutes héritent de ErreurDomaine)
 tests/
   vente.test.js          scénarios de démonstration et tests des règles métier
+  enchere.test.js        tests de l'objet-valeur Enchere
+  periode.test.js        tests de PeriodeDeVente (période, fenêtre des 2 minutes, prolongation)
+  resultatVente.test.js  tests de ResultatVente
 ```
 
 Toute modification passe par la racine `Vente`. Ses données ne sont accessibles qu'en lecture (getters, sans setters), et les objets-valeurs se valident à leur création : un objet invalide ne peut pas exister.
@@ -48,7 +51,7 @@ Chaque opération refusée est vérifiée deux fois : une `ErreurDomaine` est le
 | Vendeur interdit d'enchérir | refusé sur sa propre vente |
 | Enchère seulement pendant la période d'ouverture | vente non ouverte, pile à l'heure de clôture ou après : refusée |
 | Prolongation de 2 minutes, répétable | rien à plus de 2 min de la fin ; +2 min à 2 min pile ; prolongations successives ; une enchère refusée ne prolonge pas |
-| Annulation sans enchère et avant clôture | possible depuis CREEE ou OUVERTE sans enchère ; refusée avec une enchère ou après la clôture |
+| Annulation sans enchère et avant clôture | possible depuis CREEE ou OUVERTE sans enchère ; refusée avec une enchère, après la clôture, ou quand la date de clôture est passée |
 | Attribution à la clôture si la réserve est atteinte | adjugée au meilleur enchérisseur ; réserve atteinte tout juste ; réserve non atteinte ou aucune enchère : sans acquéreur ; sans réserve : la meilleure enchère l'emporte ; clôture refusée avant l'heure (y compris l'ancienne heure après une prolongation) |
 | États finaux | plus aucune opération possible après CLOTUREE ou ANNULEE |
 | Protection de l'agrégat | la liste des enchères ne peut pas être modifiée depuis l'extérieur |
@@ -63,11 +66,15 @@ Le sujet laisse certains points ouverts. Voici nos choix, détaillés dans [Conc
 - **La prolongation part de la clôture actuelle**, qui peut déjà avoir été prolongée.
 - **La vente ne peut être ouverte qu'à partir de sa date d'ouverture**, et clôturée qu'à partir de sa date de clôture.
 - **CLOTUREE et ANNULEE sont des états finaux.** Seules les transitions du cycle de vie sont permises : par exemple, une vente jamais ouverte ne peut pas être clôturée.
+- **Une vente ouverte dont la date de clôture est passée ne peut plus être annulée** : elle n'est pas encore à l'état CLOTUREE, mais elle est terminée. Elle doit donc être clôturée, ce qui donne une vente sans acquéreur si elle n'a reçu aucune enchère. Une vente jamais ouverte (CREEE) reste annulable par son vendeur.
 - **L'heure courante (`maintenant`) est passée en paramètre** à chaque opération, ce qui permet de tester les règles de temps sans attendre.
 
 ## Évolutions par rapport à la conceptualisation
 
 - **Égalités sur les montants** : la conceptualisation disait « supérieure » au prix de départ et à la meilleure enchère + incrément. Le sujet, et donc le code, acceptent l'égalité (« supérieure ou égale », « au moins égal »).
-- **Pas de persistance** : une couche API et base de données a été commencée, puis retirée, car le sujet ne l'exige pas. Le rendu se concentre sur le modèle métier.
-
-<!-- À compléter une fois le domaine terminé : autres écarts entre la conceptualisation et le code, et leur justification. -->
+- **Enchère sans `ancienPrix`** : la classe `Enchere` du diagramme n'avait déjà plus d'ancien prix, mais le reste de la conceptualisation en parlait encore : la liste des objets-valeurs (« ancien prix, nouveau prix »), le bloc Choix (« garder l'ancien prix permet de vérifier l'incrément ») et la note du diagramme sur `Enchere` (« nouveauPrix ≥ ancienPrix + increment »). Dans le code, une `Enchere` ne contient que l'acheteur, le montant (`nouveauPrix`) et la date. L'ancien prix est simplement la meilleure enchère précédente, que la `Vente` connaît déjà. Le stocker dans chaque enchère dupliquait cette information et risquait de créer une incohérence. C'est donc la `Vente` qui vérifie l'incrément, par rapport à sa meilleure enchère.
+- **Montant strictement positif partout** : `Montant` refuse 0. Les règles « prix de départ > 0 » et « incrément > 0 » sont donc garanties dès la création des montants, et `ConditionsDeVente` n'a plus à les revérifier.
+- **Erreurs métier typées** : toute règle métier violée lève une erreur qui hérite de `ErreurDomaine` (`MontantInvalide`, `ConditionsInvalides`, `PeriodeInvalide`, `TransitionInterdite`, `OuvertureImpossible`, `EnchereRefusee`, `AnnulationImpossible`, `ClotureImpossible`). Les `TypeError` restent réservées aux erreurs de programmation (par exemple, passer autre chose qu'un `Montant`).
+- **Cycle de vie centralisé dans `StatutVente`** : les transitions du diagramme d'états sont écrites dans une table (`CREEE → OUVERTE | ANNULEE`, `OUVERTE → CLOTUREE | ANNULEE`). Chaque méthode de `Vente` la consulte avant de changer de statut. Toute transition absente du diagramme lève `TransitionInterdite`.
+- **Création contrôlée** : une vente se crée uniquement par `Vente.creer(...)`. Le constructeur est réservé à cette méthode, et tous les champs sont privés (`#`), exposés en lecture seule.
+- **Pas de persistance** : une couche API et base de données a été commencée, puis retirée, car le sujet ne l'exige pas. Le rendu se concentre sur le modèle métier. La méthode `Vente.reconstituer`, prévue pour recharger une vente depuis la base, n'a donc pas été implémentée.
