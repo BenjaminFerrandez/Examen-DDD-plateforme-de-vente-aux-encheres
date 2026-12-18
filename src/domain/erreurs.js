@@ -32,7 +32,6 @@ class ClotureImpossible extends ErreurDomaine {}
 
 module.exports = {
     ErreurDomaine,
-    TypeInvalide,
     TransitionInterdite,
     MontantInvalide,
     ConditionsInvalides,
