@@ -13,19 +13,11 @@
   "license": "ISC",
   "author": "",
   "type": "commonjs",
-  "main": "src/api/routes.js",
+  "main": "src/domain/Vente.js",
   "directories": {
     "test": "tests"
   },
   "scripts": {
-    "start": "node src/api/routes.js",
-    "dev": "nodemon src/api/routes.js",
     "test": "node --test"
-  },
-  "dependencies": {
-    "express": "^5.3.0"
-  },
-  "devDependencies": {
-    "nodemon": "^3.1.14"
   }
 }
