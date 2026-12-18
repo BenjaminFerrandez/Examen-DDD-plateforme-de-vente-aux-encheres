@@ -12,4 +12,10 @@ class TypeInvalide extends ErreurDomaine {
     }
 }
 
-module.exports = { ErreurDomaine, TypeInvalide };
+class TransitionInterdite extends ErreurDomaine {
+    constructor(statutActuel, statutVise) {
+        super(`Une vente ${statutActuel} ne peut pas passer à l'état ${statutVise}.`, { statutActuel, statutVise });
+    }
+}
+
+module.exports = { ErreurDomaine, TypeInvalide, TransitionInterdite };
