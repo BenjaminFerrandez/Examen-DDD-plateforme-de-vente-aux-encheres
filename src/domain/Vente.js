@@ -145,9 +145,13 @@ class Vente {
         this.#periode = periode;
     }
 
-    annuler(maintenant) {
+    annuler(demandeurId, maintenant) {
+        verifierTexte(demandeurId, "L'identifiant du demandeur");
         verifierDate(maintenant);
         StatutVente.verifierTransition(this.#statut, StatutVente.ANNULEE);
+        if (demandeurId !== this.#vendeurId) {
+            throw new AnnulationImpossible('Seul le vendeur peut annuler sa vente', { demandeurId });
+        }
         if (this.#encheres.length > 0) {
             throw new AnnulationImpossible('Une enchère a déjà été acceptée', { nbEncheres: this.#encheres.length });
         }

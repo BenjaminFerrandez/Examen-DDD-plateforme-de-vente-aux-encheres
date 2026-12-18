@@ -239,43 +239,49 @@ describe("Prolongation", () => {
 describe("Annulation", () => {
     test("une vente créée peut être annulée", () => {
         const vente = nouvelleVente();
-        vente.annuler(heureEnDate("09:00:00"));
+        vente.annuler(VENDEUR, heureEnDate("09:00:00"));
         assert.equal(vente.statut, StatutVente.ANNULEE);
     });
 
     test("une vente ouverte sans enchère peut être annulée", () => {
         const vente = venteOuverte();
-        vente.annuler(heureEnDate("10:30:00"));
+        vente.annuler(VENDEUR, heureEnDate("10:30:00"));
         assert.equal(vente.statut, StatutVente.ANNULEE);
+    });
+
+    test("seul le vendeur peut annuler sa vente", () => {
+        const vente = nouvelleVente();
+        assertRefuseSansEffet(vente, () => vente.annuler(ALICE, heureEnDate("09:00:00")));
+        assert.equal(vente.statut, StatutVente.CREEE);
     });
 
     test("une vente avec une enchère ne peut pas être annulée", () => {
         const vente = venteOuverte();
         vente.encherir(ALICE, new Montant(1000), heureEnDate("10:30:00"));
 
-        assertRefuseSansEffet(vente, () => vente.annuler(heureEnDate("10:40:00")));
+        assertRefuseSansEffet(vente, () => vente.annuler(VENDEUR, heureEnDate("10:40:00")));
         assert.equal(vente.statut, StatutVente.OUVERTE);
     });
 
     test("une vente clôturée ne peut pas être annulée", () => {
         const vente = venteOuverte();
         vente.cloturer(CLOTURE);
-        assertRefuseSansEffet(vente, () => vente.annuler(heureEnDate("12:30:00")));
+        assertRefuseSansEffet(vente, () => vente.annuler(VENDEUR, heureEnDate("12:30:00")));
     });
 
     test("une vente ouverte dont la date de clôture est passée doit être clôturée, pas annulée", () => {
         const vente = venteOuverte();
-        assertRefuseSansEffet(vente, () => vente.annuler(CLOTURE));
+        assertRefuseSansEffet(vente, () => vente.annuler(VENDEUR, CLOTURE));
         assert.equal(vente.statut, StatutVente.OUVERTE);
     });
 
     test("une vente annulée ne peut plus rien faire (état final)", () => {
         const vente = nouvelleVente();
-        vente.annuler(heureEnDate("09:00:00"));
+        vente.annuler(VENDEUR, heureEnDate("09:00:00"));
 
         assertRefuseSansEffet(vente, () => vente.ouvrir(OUVERTURE));
         assertRefuseSansEffet(vente, () => vente.encherir(ALICE, new Montant(1000), heureEnDate("10:30:00")));
-        assertRefuseSansEffet(vente, () => vente.annuler(heureEnDate("10:30:00")));
+        assertRefuseSansEffet(vente, () => vente.annuler(VENDEUR, heureEnDate("10:30:00")));
         assertRefuseSansEffet(vente, () => vente.cloturer(CLOTURE));
     });
 });
@@ -357,6 +363,6 @@ describe("Clôture", () => {
         assertRefuseSansEffet(vente, () => vente.ouvrir(heureEnDate("12:30:00")));
         assertRefuseSansEffet(vente, () => vente.encherir(BOB, new Montant(2000), heureEnDate("12:30:00")));
         assertRefuseSansEffet(vente, () => vente.cloturer(heureEnDate("12:30:00")));
-        assertRefuseSansEffet(vente, () => vente.annuler(heureEnDate("12:30:00")));
+        assertRefuseSansEffet(vente, () => vente.annuler(VENDEUR, heureEnDate("12:30:00")));
     });
 });
